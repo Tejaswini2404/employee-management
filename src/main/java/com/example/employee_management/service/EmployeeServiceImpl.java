@@ -15,6 +15,8 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Autowired
     private EmployeeRepository repository;
 
+
+    // CREATE EMPLOYEE
     @Override
     public EmployeeDTO createEmployee(EmployeeDTO dto) {
 
@@ -25,74 +27,79 @@ public class EmployeeServiceImpl implements EmployeeService {
         employee.setDepartment(dto.getDepartment());
         employee.setSalary(dto.getSalary());
 
-        Employee saved = repository.save(employee);
+        Employee savedEmployee = repository.save(employee);
 
-        return new EmployeeDTO(
-                saved.getId(),
-                saved.getName(),
-                saved.getEmail(),
-                saved.getDepartment(),
-                saved.getSalary()
-        );
+        return convertToDTO(savedEmployee);
     }
 
+
+    // GET ALL EMPLOYEES
     @Override
     public List<EmployeeDTO> getAllEmployees() {
 
         return repository.findAll()
                 .stream()
-                .map(emp -> new EmployeeDTO(
-                        emp.getId(),
-                        emp.getName(),
-                        emp.getEmail(),
-                        emp.getDepartment(),
-                        emp.getSalary()))
+                .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
 
+
+    // GET EMPLOYEE BY ID
     @Override
     public EmployeeDTO getEmployeeById(Long id) {
 
-        Employee emp = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
+        Employee employee = repository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Employee not found with id: " + id)
+                );
 
-        return new EmployeeDTO(
-                emp.getId(),
-                emp.getName(),
-                emp.getEmail(),
-                emp.getDepartment(),
-                emp.getSalary()
-        );
+        return convertToDTO(employee);
     }
 
+
+    // UPDATE EMPLOYEE
     @Override
     public EmployeeDTO updateEmployee(Long id, EmployeeDTO dto) {
 
-        Employee emp = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
+        Employee employee = repository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Employee not found with id: " + id)
+                );
 
-        emp.setName(dto.getName());
-        emp.setEmail(dto.getEmail());
-        emp.setDepartment(dto.getDepartment());
-        emp.setSalary(dto.getSalary());
 
-        Employee updated = repository.save(emp);
+        employee.setName(dto.getName());
+        employee.setEmail(dto.getEmail());
+        employee.setDepartment(dto.getDepartment());
+        employee.setSalary(dto.getSalary());
 
-        return new EmployeeDTO(
-                updated.getId(),
-                updated.getName(),
-                updated.getEmail(),
-                updated.getDepartment(),
-                updated.getSalary()
-        );
+        Employee updatedEmployee = repository.save(employee);
+
+        return convertToDTO(updatedEmployee);
     }
 
+
+    // DELETE EMPLOYEE
     @Override
     public void deleteEmployee(Long id) {
 
-        Employee emp = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
+        Employee employee = repository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Employee not found with id: " + id)
+                );
 
-        repository.delete(emp);
+        repository.delete(employee);
+    }
+
+
+    // ENTITY TO DTO CONVERSION
+    private EmployeeDTO convertToDTO(Employee employee) {
+
+        return new EmployeeDTO(
+                employee.getId(),
+                employee.getName(),
+                employee.getEmail(),
+                employee.getDepartment(),
+                employee.getSalary()
+        );
     }
 }
